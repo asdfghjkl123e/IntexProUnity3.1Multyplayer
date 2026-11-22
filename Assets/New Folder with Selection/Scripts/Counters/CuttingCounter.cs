@@ -7,6 +7,8 @@ public class CuttingCounter : BaseCounter, IHasProgress
     public event EventHandler OnCut;
     public event EventHandler<IHasProgress.OnProgressChangedEventArgs> OnProgressChanged;
 
+    public static event EventHandler OnAnyCut;
+
     public class OnProgressChangedEventArgs : EventArgs
     {
         public float progressNormilized;
@@ -76,7 +78,7 @@ public class CuttingCounter : BaseCounter, IHasProgress
         if(HasKitchenObject() && HasRecipeWithInput(GetKitchenObject().GetKitchenObjectSO()))
         {
             cuttingProgress ++;
-
+            OnAnyCut?.Invoke(this, EventArgs.Empty);
             OnCut?.Invoke(this, EventArgs.Empty);
 
             CuttingRecipeSO cuttingRecipeSO = GetCuttingRecipeSoWithInput(GetKitchenObject().GetKitchenObjectSO());
