@@ -8,6 +8,8 @@ public class DeliveryManager : MonoBehaviour
 
     public event EventHandler OnRecipeSpawned;
     public event EventHandler OnRecipeCompleted;
+    public EventHandler OnDeliverySuccess;
+    public EventHandler OnDeliveryFailed;
 
     [SerializeField] private RecipeListSO recipeListSO;
 
@@ -71,14 +73,16 @@ public class DeliveryManager : MonoBehaviour
                 }
                 if(plateContentsMathesRecipe)
                 {
-                    OnRecipeCompleted?.Invoke(this, EventArgs.Empty);
                     waitingRecipeSOList.RemoveAt(i);
+                    OnRecipeCompleted?.Invoke(this, EventArgs.Empty);
+                    OnDeliverySuccess?.Invoke(this, EventArgs.Empty);
                     succesfulRecipesAmount++;
                     return;
-                }   
+
+                }
             }
         }
-        Debug.Log("Player did not deliver a correct recipe");
+        OnDeliveryFailed?.Invoke(this, EventArgs.Empty);
     }
 
     public List<RecipeSO> GetWaitingRecipeSOList()

@@ -7,6 +7,10 @@ public class BaseCounter : MonoBehaviour, IKitchenObjectParent
     private KitchenObject kitchenObject;
 
     public static event EventHandler OnDroppedSomething;
+    public static void ResetStaticData()
+    {
+        OnDroppedSomething = null;
+    }
 
     public virtual void Interact(Player player)
     {

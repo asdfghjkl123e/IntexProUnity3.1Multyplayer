@@ -1,8 +1,9 @@
 using UnityEngine;
+using System;
 
 public class StoveCounterSound : MonoBehaviour
 {
-    [SerializeField] private StowCounter stoveCounter;
+    [SerializeField] private StowCounter stowCounter;
     AudioSource audioSource;
 
     private void Awake()
@@ -12,12 +13,12 @@ public class StoveCounterSound : MonoBehaviour
 
     private void Start()
     {
-        stoveCounter.OnStateChanged += StoveCounter_OnStateChanged;
+        stowCounter.OnStateChanged += StowCounter_OnStateChanged;
     }
 
-    private void StoveCounter_OnStateChanged(object sender, StoweCounter.OnStateChangedEventArgs e)
+    private void StowCounter_OnStateChanged(object sender, StowCounter.OnStateChangedEventArgs e)
     {
-        bool playSound = e.state == StoweCounter.State.Frying || e.state == StoweCounter.State.Fried;
+        bool playSound = e.state == StowCounter.State.Frying || e.state == StowCounter.State.Fried;
         if (playSound)
         {
             audioSource.Play();

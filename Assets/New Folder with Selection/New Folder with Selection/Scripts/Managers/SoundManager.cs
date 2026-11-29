@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class SoundManager : MonoBehaviour
 {
+    public static SoundManager Instance { get; private set; }
+
     [SerializeField] private SFXSO audioClipsSO;
     private void Awake()
     {
@@ -45,19 +47,19 @@ public class SoundManager : MonoBehaviour
     private void CuttingCounter_OnAnyCut(object sender, EventArgs e)
     {
         CuttingCounter cuttingCounter = sender as CuttingCounter;
-        PlaySound(audioClipsSO.chop[UnityEngine.Random.Range(0, audioClipsSO.chop.Length)], cuttingCounter.transform.position);
+        PlaySound(audioClipsSO.chop[UnityEngine.Random.Range(0, audioClipsSO.chop.Length)], cuttingCounter.transform.position, 0.5f);
     }
 
     private void DeliveryManager_OnDeliverySuccess(object sender, EventArgs e)
     {
         DeliveryManager deliveryManager = DeliveryManager.Instance;
-        PlaySound(audioClipsSO.deliverySuccess[UnityEngine.Random.Range(0, audioClipsSO.deliverySuccess.Length)], deliveryManager.transform.position);
+        PlaySound(audioClipsSO.deliverySuccess[UnityEngine.Random.Range(0, audioClipsSO.deliverySuccess.Length)], deliveryManager.transform.position, 0.5f);
     }
 
     private void DeliveryManager_OnDeliveryFailed(object sender, EventArgs e)
     {
         DeliveryManager deliveryManager = DeliveryManager.Instance;
-        PlaySound(audioClipsSO.deliveryFailed[UnityEngine.Random.Range(0, audioClipsSO.deliveryFailed.Length)], deliveryManager.transform.position);
+        PlaySound(audioClipsSO.deliveryFailed[UnityEngine.Random.Range(0, audioClipsSO.deliveryFailed.Length)], deliveryManager.transform.position, 0.5f);
     }
 
     public void PlayFootstepsSound(Vector3 player, float volume)

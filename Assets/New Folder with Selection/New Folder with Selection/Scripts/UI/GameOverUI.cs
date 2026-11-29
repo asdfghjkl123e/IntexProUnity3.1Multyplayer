@@ -25,11 +25,6 @@ public class GameOverUI : MonoBehaviour
         }
     }
 
-    private void Update()
-    {
-        recipesDeleveredText.text = Mathf.Ceil(KitchenGameManager.Instance.GetCountToStartTimer()).ToString("");
-    }
-
     private void Show()
     {
         gameObject.SetActive(true);

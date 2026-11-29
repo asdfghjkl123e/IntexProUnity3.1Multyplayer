@@ -3,32 +3,28 @@ using UnityEngine;
 
 public class StowCounter : BaseCounter, IHasProgress
 {
-    public event EventHandler<OnStateChangedEventArgs> OnStateChanged;
+   public event EventHandler<OnStateChangedEventArgs> OnStateChanged;
     public event EventHandler<IHasProgress.OnProgressChangedEventArgs> OnProgressChanged;
-
-    public class OnStateChangedEventArgs : EventArgs 
+    public class OnStateChangedEventArgs : EventArgs
     {
         public State state;
     }
 
     public enum State
-    { 
+    {
         Idle,
         Frying,
         Fried,
         Burned,
     }
 
-    [SerializeField] private FryingRecipeSO[] fryingRecipeSOArray;
-    [SerializeField] private BurningRecipeSO[] burningRecipeSOArray;
-
-    private FryingRecipeSO fryingRecipeSO;
-
-    private BurningRecipeSO burningRecipeSO;
-
-    private State state;
     private float fryingTimer;
     private float burningTimer;
+    private State state;
+    private FryingRecipeSO fryingRecipeSO;
+    private BurningRecipeSO burningRecipeSO;
+    [SerializeField] private FryingRecipeSO[] fryingRecipeSOArray;
+    [SerializeField] private BurningRecipeSO[] burningRecipeSOArray;
 
     private void Start()
     {
@@ -50,7 +46,6 @@ public class StowCounter : BaseCounter, IHasProgress
                     break;
                 case State.Frying:
                     fryingTimer += Time.deltaTime;
-
                     OnProgressChanged?.Invoke(this, new IHasProgress.OnProgressChangedEventArgs
                     {
                         progressNormilized = fryingTimer / fryingRecipeSO.fryingTimerMax
@@ -58,15 +53,13 @@ public class StowCounter : BaseCounter, IHasProgress
 
                     if (fryingTimer >= fryingRecipeSO.fryingTimerMax)
                     {
-                        //fried
                         fryingTimer = 0f;
                         GetKitchenObject().DestroySelf();
 
                         KitchenObject.SpawnKitchenObject(fryingRecipeSO.output, this);
 
-                        burningRecipeSO = GetBurningRecipeSoWithInput(GetKitchenObject().GetKitchenObjectSO());
+                        burningRecipeSO = GetBurningRecipeSOWithInput(GetKitchenObject().GetKitchenObjectSO());
                         state = State.Fried;
-
                         OnStateChanged?.Invoke(this, new OnStateChangedEventArgs
                         {
                             state = state
@@ -75,7 +68,6 @@ public class StowCounter : BaseCounter, IHasProgress
                     break;
                 case State.Fried:
                     burningTimer += Time.deltaTime;
-
                     OnProgressChanged?.Invoke(this, new IHasProgress.OnProgressChangedEventArgs
                     {
                         progressNormilized = burningTimer / burningRecipeSO.burningTimerMax
@@ -83,7 +75,6 @@ public class StowCounter : BaseCounter, IHasProgress
 
                     if (burningTimer >= burningRecipeSO.burningTimerMax)
                     {
-                        //burned
                         burningTimer = 0f;
                         GetKitchenObject().DestroySelf();
 
@@ -93,18 +84,15 @@ public class StowCounter : BaseCounter, IHasProgress
                         {
                             state = state
                         });
-
                         OnProgressChanged?.Invoke(this, new IHasProgress.OnProgressChangedEventArgs
                         {
                             progressNormilized = 0f
                         });
-
                     }
                     break;
                 case State.Burned:
                     break;
             }
-
         }
     }
 
@@ -117,40 +105,37 @@ public class StowCounter : BaseCounter, IHasProgress
                 if (HasRecipeWithInput(player.GetKitchenObject().GetKitchenObjectSO()))
                 {
                     player.GetKitchenObject().SetkitchenObjectParent(this);
-                    fryingRecipeSO = GetFryingRecipeSoWithInput(GetKitchenObject().GetKitchenObjectSO());
+                    fryingRecipeSO = GetFryingRecipeSOWithInput(GetKitchenObject().GetKitchenObjectSO());
                     fryingTimer = 0f;
                     burningTimer = 0f;
                     state = State.Frying;
-
                     OnStateChanged?.Invoke(this, new OnStateChangedEventArgs
                     {
                         state = state
                     });
-
                     OnProgressChanged?.Invoke(this, new IHasProgress.OnProgressChangedEventArgs
                     {
-                        progressNormilized = burningTimer / burningRecipeSO.burningTimerMax
+                        progressNormilized = fryingTimer / fryingRecipeSO.fryingTimerMax
                     });
-
-                }
+                }   
             }
             else
             {
-                //nothing
+                
             }
         }
         else
         {
             if (player.HasKitchenObject())
             {
-                if(player.GetKitchenObject() is PLateKitchenObject)
+                if (player.GetKitchenObject() is PLateKitchenObject)
                 {
-                    if (player.GetKitchenObject().TryGetPlate(out PLateKitchenObject pLateKitchenObject))
+                    if (player.GetKitchenObject().TryGetPlate(out PLateKitchenObject plateKitchenObject))
                     {
-                            if (pLateKitchenObject.TryAddIngredient(GetKitchenObject().GetKitchenObjectSO()))
-                            {
-                                GetKitchenObject().DestroySelf();
-                            }
+                        if (plateKitchenObject.TryAddIngredient(GetKitchenObject().GetKitchenObjectSO()))
+                        {
+                            GetKitchenObject().DestroySelf();
+                        }
                     }
                 }
             }
@@ -158,18 +143,27 @@ public class StowCounter : BaseCounter, IHasProgress
             {
                 GetKitchenObject().SetkitchenObjectParent(player);
             }
+            state = State.Idle;
+            OnStateChanged?.Invoke(this, new OnStateChangedEventArgs
+            {
+                state = state
+            });
+            OnProgressChanged?.Invoke(this, new IHasProgress.OnProgressChangedEventArgs
+            {
+                progressNormilized = 0f
+            });
         }
     }
 
     private bool HasRecipeWithInput(KitchenObjectSO inputKitchenObjectSO)
     {
-       FryingRecipeSO fryingRecipeSO = GetFryingRecipeSoWithInput(inputKitchenObjectSO);
+        FryingRecipeSO fryingRecipeSO = GetFryingRecipeSOWithInput(inputKitchenObjectSO);
         return fryingRecipeSO != null;
     }
 
     private KitchenObjectSO GetOutputForInput(KitchenObjectSO inputKitchenObjectSO)
     {
-       FryingRecipeSO fryingRecipeSO = GetFryingRecipeSoWithInput(inputKitchenObjectSO);
+        FryingRecipeSO fryingRecipeSO = GetFryingRecipeSOWithInput(inputKitchenObjectSO);
         if (fryingRecipeSO != null)
         {
             return fryingRecipeSO.output;
@@ -180,7 +174,7 @@ public class StowCounter : BaseCounter, IHasProgress
         }
     }
 
-    private FryingRecipeSO GetFryingRecipeSoWithInput(KitchenObjectSO inputKitchenObjectSO)
+    private FryingRecipeSO GetFryingRecipeSOWithInput(KitchenObjectSO inputKitchenObjectSO)
     {
         foreach (FryingRecipeSO fryingRecipeSO in fryingRecipeSOArray)
         {
@@ -191,7 +185,8 @@ public class StowCounter : BaseCounter, IHasProgress
         }
         return null;
     }
-    private BurningRecipeSO GetBurningRecipeSoWithInput(KitchenObjectSO inputKitchenObjectSO)
+
+    private BurningRecipeSO GetBurningRecipeSOWithInput(KitchenObjectSO inputKitchenObjectSO)
     {
         foreach (BurningRecipeSO burningRecipeSO in burningRecipeSOArray)
         {
