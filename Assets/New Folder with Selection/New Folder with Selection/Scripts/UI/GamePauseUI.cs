@@ -7,6 +7,7 @@ public class GamePauseUI : MonoBehaviour
     [SerializeField] private Button resumeButton;
     [SerializeField] private Button mainMenuButton;
     [SerializeField] private Button optionsUIButton;
+    [SerializeField] private Button restartUIButton;
 
     private void Awake()
     {
@@ -21,6 +22,10 @@ public class GamePauseUI : MonoBehaviour
         optionsUIButton.onClick.AddListener(() =>
         {
             OptionsUI.Instance.Show(Show);
+        });
+        restartUIButton.onClick.AddListener(() =>
+        {
+            KitchenGameManager.Instance.ReloadScene();
         });
     }
 

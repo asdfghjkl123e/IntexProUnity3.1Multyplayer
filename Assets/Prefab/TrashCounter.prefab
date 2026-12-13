@@ -241,6 +241,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3339688483011662851, guid: 49dd110fce041174d8bdcc8b1065f52b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 152946534307270823}
+    - targetCorrespondingSourceObject: {fileID: 3339688483011662851, guid: 49dd110fce041174d8bdcc8b1065f52b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 552603765497897784}
   m_SourcePrefab: {fileID: 100100000, guid: 49dd110fce041174d8bdcc8b1065f52b, type: 3}
 --- !u!4 &4957437316822368454 stripped
 Transform:
@@ -265,6 +268,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrashCounter
   counterTopPoint: {fileID: 4957437316822368454}
+--- !u!114 &552603765497897784
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6085591958055318213}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d23655a12fa0ca147b1a5dd341d5d62c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KitchenFurniture
 --- !u!4 &7321495852288810662 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 2285441503543720032, guid: 49dd110fce041174d8bdcc8b1065f52b, type: 3}
