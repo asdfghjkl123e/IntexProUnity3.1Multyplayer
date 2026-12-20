@@ -1,6 +1,4 @@
 using System;
-using System.Runtime.CompilerServices;
-using System.Security.Cryptography.X509Certificates;
 using UnityEngine;
 
 public class Player : MonoBehaviour, IKitchenObjectParent
@@ -31,17 +29,48 @@ public class Player : MonoBehaviour, IKitchenObjectParent
 
     private void Awake()
     {
-        if(Instance != null)
+        if (Instance != null && Instance != this)
         {
-            Debug.LogError("There if no more Player instance");
+            Debug.LogError("There is more than one Player instance");
+            return;
         }
+
         Instance = this;
+        lastInteractDir = transform.forward;
     }
 
     private void Start()
     {
+        // The prefab is also used outside the Game scene, so do not rely only on
+        // a scene-specific serialized reference.
+        if (gameInput == null)
+        {
+            gameInput = GameInput.Instance;
+        }
+
+        if (gameInput == null)
+        {
+            Debug.LogError("Player requires a GameInput component.");
+            enabled = false;
+            return;
+        }
+
         gameInput.OnInteractAction += GameInput_OnInteractAction;
         gameInput.OnInteractAlternateAction += GameInput_OnInteractAlternateAction;
+    }
+
+    private void OnDestroy()
+    {
+        if (gameInput != null)
+        {
+            gameInput.OnInteractAction -= GameInput_OnInteractAction;
+            gameInput.OnInteractAlternateAction -= GameInput_OnInteractAlternateAction;
+        }
+
+        if (Instance == this)
+        {
+            Instance = null;
+        }
     }
 
     private void GameInput_OnInteractAction(object sender, System.EventArgs e)
@@ -78,28 +107,20 @@ public class Player : MonoBehaviour, IKitchenObjectParent
     {
         Vector2 inputVector = gameInput.GetMovementVectorNormilized();
 
-        Vector3 moveDir = new Vector3(inputVector.x, 0, inputVector.y);
+        Vector3 moveDir = new Vector3(inputVector.x, 0f, inputVector.y);
 
-        if(moveDir != Vector3.zero)
+        if (moveDir != Vector3.zero)
         {
             lastInteractDir = moveDir;
         }
 
         float interactDistance = 2f;
-        if(Physics.Raycast(transform.position, lastInteractDir, out RaycastHit raycastHit, interactDistance, countersLayerMask))
+        if (Physics.Raycast(transform.position, lastInteractDir, out RaycastHit raycastHit, interactDistance, countersLayerMask))
         {
-            if(raycastHit.transform.TryGetComponent(out BaseCounter baseCounter))
-            {
-                //Has ClearCounter
-                if(baseCounter != selectedCounter)
-                {
-                    SetSelectedCounter(baseCounter);
-                }
-            }
-            else
-            {
-                SetSelectedCounter(null);
-            }
+            // A counter can be represented by a child collider. Resolve the
+            // component through the hierarchy instead of requiring the hit
+            // collider to be on the same GameObject as BaseCounter.
+            SetSelectedCounter(raycastHit.collider.GetComponentInParent<BaseCounter>());
         }
         else
         {
@@ -123,7 +144,7 @@ public class Player : MonoBehaviour, IKitchenObjectParent
                                             moveDistance);
         if (!canMove)
         {
-            Vector2 moveDirX = new Vector3(moveDir.x, 0, 0).normalized;
+            Vector3 moveDirX = new Vector3(moveDir.x, 0f, 0f).normalized;
             canMove = moveDir.x != 0 && !Physics.CapsuleCast(transform.position,
                                             transform.position + Vector3.up * playerHeight,
                                             playerRadius,
@@ -141,7 +162,7 @@ public class Player : MonoBehaviour, IKitchenObjectParent
                 //Cant move only on the X
                 //Attempt only Z movement
 
-                Vector2 moveDirZ = new Vector3(0, 0, moveDir.z).normalized;
+                Vector3 moveDirZ = new Vector3(0f, 0f, moveDir.z).normalized;
                 canMove = moveDir.z != 0 && !Physics.CapsuleCast(transform.position,
                                                 transform.position + Vector3.up * playerHeight,
                                                 playerRadius,
@@ -173,12 +194,17 @@ public class Player : MonoBehaviour, IKitchenObjectParent
 
     private void SetSelectedCounter(BaseCounter selectedCounter)
     {
-       this.selectedCounter = selectedCounter;
+        if (this.selectedCounter == selectedCounter)
+        {
+            return;
+        }
 
-       OnSelectedCounterChanged?.Invoke(this, new OnSelectedCounterChangedEventArgs
-       {
-              selectedCounter = selectedCounter
-       });
+        this.selectedCounter = selectedCounter;
+
+        OnSelectedCounterChanged?.Invoke(this, new OnSelectedCounterChangedEventArgs
+        {
+            selectedCounter = selectedCounter
+        });
     }
 
     public void SetKitchenObject(KitchenObject kitchenObject)
