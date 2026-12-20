@@ -195,6 +195,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: StowCounter
       objectReference: {fileID: 0}
+    - target: {fileID: 3339688483011662851, guid: 49dd110fce041174d8bdcc8b1065f52b, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4530889123064800768, guid: 49dd110fce041174d8bdcc8b1065f52b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.045
@@ -433,6 +437,8 @@ MonoBehaviour:
   - {fileID: 592101614521055558}
   - {fileID: 8194012447507106488}
   - {fileID: 3273448646045322393}
+  - {fileID: 368092266066421945}
+  - {fileID: 5572303296826179376}
 --- !u!1001 &7916421043886827747
 PrefabInstance:
   m_ObjectHideFlags: 0

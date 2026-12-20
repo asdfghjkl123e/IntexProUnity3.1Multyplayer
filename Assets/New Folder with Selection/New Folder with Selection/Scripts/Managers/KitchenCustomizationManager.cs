@@ -20,9 +20,16 @@ public class KitchenCustomizationManager : MonoBehaviour
     [Tooltip("Размер шага сетки (0 - плавное движение, 1 - шаг в 1 метр)")]
     [SerializeField] private float gridSize = 1.0f;
 
+    [Header("Blueprint")] // NEW
+    [SerializeField] private BlueprintVisualizer blueprintVisualizer; // NEW
+
     [Header("UI (Опционально)")]
     [Tooltip("Панель с подсказками или кнопкой выхода")]
     [SerializeField] private GameObject editModeUIPanel;
+
+    [Header("Outline")]
+    [Tooltip("Материал с шейдером Custom/FurnitureOutline")]
+    [SerializeField] private Material outlineMaterial;
 
     private bool isEditMode = false;
     private Vector3 defaultCamPos;
@@ -36,7 +43,6 @@ public class KitchenCustomizationManager : MonoBehaviour
         if (targetCamera == null)
             targetCamera = Camera.main;
 
-        // Запоминаем исходное положение камеры
         defaultCamPos = targetCamera.transform.position;
         defaultCamRot = targetCamera.transform.rotation;
 
@@ -52,9 +58,6 @@ public class KitchenCustomizationManager : MonoBehaviour
         HandleDragging();
     }
 
-    /// <summary>
-    /// Этот метод нужно повесить на OnClick кнопки в Canvas
-    /// </summary>
     public void ToggleEditMode()
     {
         SetEditMode(!isEditMode);
@@ -73,7 +76,16 @@ public class KitchenCustomizationManager : MonoBehaviour
             DeselectObject(cancel: true);
         }
 
-        // Анимация перемещения камеры
+        // включаем / выключаем эффект чертежа
+        if (blueprintVisualizer != null)
+        {
+            if (isEditMode) blueprintVisualizer.Enable(targetCamera);
+            else blueprintVisualizer.Disable();
+        }
+
+        // NEW: белый контур у всей мебели
+        SetFurnitureOutlines(isEditMode);
+
         if (camCoroutine != null) StopCoroutine(camCoroutine);
 
         Vector3 targetPos = isEditMode ? editCamPosition : defaultCamPos;
@@ -84,26 +96,19 @@ public class KitchenCustomizationManager : MonoBehaviour
 
     private void HandleInput()
     {
-        // Клик ЛКМ: поднять или поставить объект
         if (Input.GetMouseButtonDown(0))
         {
             if (currentSelectedObject == null)
-            {
                 TrySelectObject();
-            }
             else
-            {
-                DeselectObject(cancel: false); // Размещаем на новом месте
-            }
+                DeselectObject(cancel: false);
         }
 
-        // Клик ПКМ: отменить перемещение
         if (Input.GetMouseButtonDown(1) && currentSelectedObject != null)
         {
             DeselectObject(cancel: true);
         }
 
-        // Клавиша 'R': повернуть объект на 90 градусов
         if (Input.GetKeyDown(KeyCode.R) && currentSelectedObject != null)
         {
             currentSelectedObject.Rotate(90f);
@@ -121,6 +126,10 @@ public class KitchenCustomizationManager : MonoBehaviour
                 currentSelectedObject = furniture;
                 currentSelectedObject.SaveInitialState();
                 currentSelectedObject.SetSelected(true);
+
+                // NEW: возвращаем выбранному объекту родные материалы
+                if (blueprintVisualizer != null)
+                    blueprintVisualizer.SetExcluded(currentSelectedObject.gameObject, true);
             }
         }
     }
@@ -134,14 +143,12 @@ public class KitchenCustomizationManager : MonoBehaviour
         {
             Vector3 targetPos = hit.point;
 
-            // Привязка к сетке (Snapping)
             if (gridSize > 0)
             {
                 targetPos.x = Mathf.Round(targetPos.x / gridSize) * gridSize;
                 targetPos.z = Mathf.Round(targetPos.z / gridSize) * gridSize;
             }
 
-            // Фиксируем высоту Y (чтобы тумбочка не проваливалась под пол)
             targetPos.y = currentSelectedObject.transform.position.y;
 
             currentSelectedObject.transform.position = targetPos;
@@ -153,11 +160,14 @@ public class KitchenCustomizationManager : MonoBehaviour
         if (currentSelectedObject == null) return;
 
         if (cancel)
-        {
             currentSelectedObject.RestoreInitialState();
-        }
 
         currentSelectedObject.SetSelected(false);
+
+        // NEW: поставили объект — он снова становится "чертежом"
+        if (blueprintVisualizer != null)
+            blueprintVisualizer.SetExcluded(currentSelectedObject.gameObject, false);
+
         currentSelectedObject = null;
     }
 
@@ -173,5 +183,19 @@ public class KitchenCustomizationManager : MonoBehaviour
 
         targetCamera.transform.position = targetPos;
         targetCamera.transform.rotation = targetRot;
+    }
+
+    private void SetFurnitureOutlines(bool visible)
+    {
+        if (outlineMaterial == null) return;
+
+#if UNITY_2023_1_OR_NEWER
+        KitchenFurniture[] allFurniture = FindObjectsByType<KitchenFurniture>(FindObjectsSortMode.None);
+#else
+    KitchenFurniture[] allFurniture = FindObjectsOfType<KitchenFurniture>();
+#endif
+
+        foreach (KitchenFurniture furniture in allFurniture)
+            furniture.SetOutline(visible, outlineMaterial);
     }
 }
