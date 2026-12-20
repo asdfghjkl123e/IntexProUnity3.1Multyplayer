@@ -55,12 +55,12 @@ public class DeliveryManager : MonoBehaviour
             if(waitingRecipeSO.kitchenObjectSOList.Count == plateKitchenObject.GetKitchenObjectSOList().Count)
             {
                 bool plateContentsMathesRecipe = true;
-                foreach (KitchenObjectSO recipeKitchenObjectSO in plateKitchenObject.GetKitchenObjectSOList())
+                foreach (KitchenObjectSO recipeKitchenObjectSO in waitingRecipeSO.kitchenObjectSOList)
                 {
-                    bool ingredientFound = true;
-                    foreach(KitchenObjectSO plateKitchenObjectSO in plateKitchenObject.GetKitchenObjectSOList())
+                    bool ingredientFound = false;
+                    foreach (KitchenObjectSO plateKitchenObjectSO in plateKitchenObject.GetKitchenObjectSOList())
                     {
-                        if (plateKitchenObject == recipeKitchenObjectSO)
+                        if (plateKitchenObjectSO == recipeKitchenObjectSO)
                         {
                             ingredientFound = true;
                             break;
@@ -69,6 +69,7 @@ public class DeliveryManager : MonoBehaviour
                     if (!ingredientFound)
                     {
                         plateContentsMathesRecipe = false;
+                        break;
                     }
                 }
                 if(plateContentsMathesRecipe)

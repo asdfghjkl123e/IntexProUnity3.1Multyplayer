@@ -8,10 +8,25 @@ public class SelectedCounterVisual : MonoBehaviour
 
     private void Start()
     {
+        if (Player.Instance == null)
+        {
+            Debug.LogError("SelectedCounterVisual requires an active Player in the scene.");
+            return;
+        }
+
         Player.Instance.OnSelectedCounterChanged += Player_OnSelectedCounterChanged;
+        Hide();
     }
 
-    private void Player_OnSelectedCounterChanged(object sender,Player.OnSelectedCounterChangedEventArgs e)
+    private void OnDestroy()
+    {
+        if (Player.Instance != null)
+        {
+            Player.Instance.OnSelectedCounterChanged -= Player_OnSelectedCounterChanged;
+        }
+    }
+
+    private void Player_OnSelectedCounterChanged(object sender, Player.OnSelectedCounterChangedEventArgs e)
     {
         if(e.selectedCounter == baseCounter)
         {
@@ -25,16 +40,22 @@ public class SelectedCounterVisual : MonoBehaviour
 
     private void Show()
     {
-        foreach(GameObject visualGameObject in visualGameObjectArray)
+        foreach (GameObject visualGameObject in visualGameObjectArray)
         {
-            visualGameObject.SetActive(true);
+            if (visualGameObject != null)
+            {
+                visualGameObject.SetActive(true);
+            }
         }
     }
     private void Hide()
     {
         foreach (GameObject visualGameObject in visualGameObjectArray)
         {
-            visualGameObject.SetActive(false);
+            if (visualGameObject != null)
+            {
+                visualGameObject.SetActive(false);
+            }
         }
     }
 }

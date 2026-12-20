@@ -2257,10 +2257,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 4567981050915525086, guid: 8af790be0d36d8a41bcd72b38806706b, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1321036153}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8af790be0d36d8a41bcd72b38806706b, type: 3}
 --- !u!1 &330585543
 GameObject:
@@ -6547,6 +6544,7 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1290554058}
   m_CullTransparentMesh: 1
+<<<<<<< HEAD
 --- !u!1 &1321036150 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4567981050915525086, guid: 8af790be0d36d8a41bcd72b38806706b, type: 3}
@@ -6632,6 +6630,8 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3412022948099505359, guid: ce2f2ff33e2d3a54c8fac4159216228e, type: 3}
   m_PrefabInstance: {fileID: 1325663987}
   m_PrefabAsset: {fileID: 0}
+=======
+>>>>>>> d0296a0cfc15054bfe5e9091e6ac43d506d091c2
 --- !u!1 &1329113243
 GameObject:
   m_ObjectHideFlags: 0

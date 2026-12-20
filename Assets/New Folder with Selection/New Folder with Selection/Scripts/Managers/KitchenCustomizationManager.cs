@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class KitchenCustomizationManager : MonoBehaviour
 {
@@ -96,7 +97,17 @@ public class KitchenCustomizationManager : MonoBehaviour
 
     private void HandleInput()
     {
+<<<<<<< HEAD
         if (Input.GetMouseButtonDown(0))
+=======
+        if (Mouse.current == null)
+        {
+            return;
+        }
+
+        // Клик ЛКМ: поднять или поставить объект
+        if (Mouse.current.leftButton.wasPressedThisFrame)
+>>>>>>> d0296a0cfc15054bfe5e9091e6ac43d506d091c2
         {
             if (currentSelectedObject == null)
                 TrySelectObject();
@@ -104,12 +115,22 @@ public class KitchenCustomizationManager : MonoBehaviour
                 DeselectObject(cancel: false);
         }
 
+<<<<<<< HEAD
         if (Input.GetMouseButtonDown(1) && currentSelectedObject != null)
+=======
+        // Клик ПКМ: отменить перемещение
+        if (Mouse.current.rightButton.wasPressedThisFrame && currentSelectedObject != null)
+>>>>>>> d0296a0cfc15054bfe5e9091e6ac43d506d091c2
         {
             DeselectObject(cancel: true);
         }
 
+<<<<<<< HEAD
         if (Input.GetKeyDown(KeyCode.R) && currentSelectedObject != null)
+=======
+        // Клавиша 'R': повернуть объект на 90 градусов
+        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame && currentSelectedObject != null)
+>>>>>>> d0296a0cfc15054bfe5e9091e6ac43d506d091c2
         {
             currentSelectedObject.Rotate(90f);
         }
@@ -117,7 +138,12 @@ public class KitchenCustomizationManager : MonoBehaviour
 
     private void TrySelectObject()
     {
-        Ray ray = targetCamera.ScreenPointToRay(Input.mousePosition);
+        if (Mouse.current == null)
+        {
+            return;
+        }
+
+        Ray ray = targetCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
         if (Physics.Raycast(ray, out RaycastHit hit, 200f, furnitureLayer))
         {
             KitchenFurniture furniture = hit.collider.GetComponentInParent<KitchenFurniture>();
@@ -138,7 +164,12 @@ public class KitchenCustomizationManager : MonoBehaviour
     {
         if (currentSelectedObject == null) return;
 
-        Ray ray = targetCamera.ScreenPointToRay(Input.mousePosition);
+        if (Mouse.current == null)
+        {
+            return;
+        }
+
+        Ray ray = targetCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
         if (Physics.Raycast(ray, out RaycastHit hit, 200f, floorLayer))
         {
             Vector3 targetPos = hit.point;
