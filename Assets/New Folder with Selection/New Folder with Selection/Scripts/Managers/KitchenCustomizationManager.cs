@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class KitchenCustomizationManager : MonoBehaviour
 {
@@ -84,8 +85,13 @@ public class KitchenCustomizationManager : MonoBehaviour
 
     private void HandleInput()
     {
+        if (Mouse.current == null)
+        {
+            return;
+        }
+
         // Клик ЛКМ: поднять или поставить объект
-        if (Input.GetMouseButtonDown(0))
+        if (Mouse.current.leftButton.wasPressedThisFrame)
         {
             if (currentSelectedObject == null)
             {
@@ -98,13 +104,13 @@ public class KitchenCustomizationManager : MonoBehaviour
         }
 
         // Клик ПКМ: отменить перемещение
-        if (Input.GetMouseButtonDown(1) && currentSelectedObject != null)
+        if (Mouse.current.rightButton.wasPressedThisFrame && currentSelectedObject != null)
         {
             DeselectObject(cancel: true);
         }
 
         // Клавиша 'R': повернуть объект на 90 градусов
-        if (Input.GetKeyDown(KeyCode.R) && currentSelectedObject != null)
+        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame && currentSelectedObject != null)
         {
             currentSelectedObject.Rotate(90f);
         }
@@ -112,7 +118,12 @@ public class KitchenCustomizationManager : MonoBehaviour
 
     private void TrySelectObject()
     {
-        Ray ray = targetCamera.ScreenPointToRay(Input.mousePosition);
+        if (Mouse.current == null)
+        {
+            return;
+        }
+
+        Ray ray = targetCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
         if (Physics.Raycast(ray, out RaycastHit hit, 200f, furnitureLayer))
         {
             KitchenFurniture furniture = hit.collider.GetComponentInParent<KitchenFurniture>();
@@ -129,7 +140,12 @@ public class KitchenCustomizationManager : MonoBehaviour
     {
         if (currentSelectedObject == null) return;
 
-        Ray ray = targetCamera.ScreenPointToRay(Input.mousePosition);
+        if (Mouse.current == null)
+        {
+            return;
+        }
+
+        Ray ray = targetCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
         if (Physics.Raycast(ray, out RaycastHit hit, 200f, floorLayer))
         {
             Vector3 targetPos = hit.point;
