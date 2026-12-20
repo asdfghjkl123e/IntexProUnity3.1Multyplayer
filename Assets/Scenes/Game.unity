@@ -2244,10 +2244,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 4567981050915525086, guid: 8af790be0d36d8a41bcd72b38806706b, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1321036153}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8af790be0d36d8a41bcd72b38806706b, type: 3}
 --- !u!1 &330585543
 GameObject:
@@ -6596,29 +6593,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1290554058}
   m_CullTransparentMesh: 1
---- !u!1 &1321036150 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4567981050915525086, guid: 8af790be0d36d8a41bcd72b38806706b, type: 3}
-  m_PrefabInstance: {fileID: 316900654}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1321036153
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1321036150}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e1d500b48c1f03f4e99c495e013c1722, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Player
-  moveSpeed: 7
-  gameInput: {fileID: 309656940}
-  kitchenObjectHoldPoint: {fileID: 1203871366}
-  countersLayerMask:
-    serializedVersion: 2
-    m_Bits: 8
 --- !u!1 &1329113243
 GameObject:
   m_ObjectHideFlags: 0
