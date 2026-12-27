@@ -7,6 +7,11 @@ public class ContainerCounter : BaseCounter, IKitchenObjectParent
 
     [SerializeField] private KitchenObjectSO kitchenObjectSO;
 
+    public KitchenObjectSO GetKitchenObjectSO()
+    {
+        return kitchenObjectSO;
+    }
+
     public override void Interact(Player player)
     {
         if(!player.HasKitchenObject())

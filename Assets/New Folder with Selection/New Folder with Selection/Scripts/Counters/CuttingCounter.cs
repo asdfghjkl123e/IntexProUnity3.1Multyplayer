@@ -21,6 +21,11 @@ public class CuttingCounter : BaseCounter, IHasProgress
 
     [SerializeField] private CuttingRecipeSO[] cuttingRecipeSOArray;
 
+    public CuttingRecipeSO[] GetCuttingRecipeSOArray()
+    {
+        return cuttingRecipeSOArray;
+    }
+
     private int cuttingProgress;
 
     public override void Interact(Player player)

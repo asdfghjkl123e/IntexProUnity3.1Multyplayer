@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class KitchenCustomizationManager : MonoBehaviour
 {
@@ -28,8 +29,18 @@ public class KitchenCustomizationManager : MonoBehaviour
     private Vector3 defaultCamPos;
     private Quaternion defaultCamRot;
     private Coroutine camCoroutine;
+    private BlueprintModeVisual blueprintModeVisual;
 
     private KitchenFurniture currentSelectedObject;
+
+    private void Awake()
+    {
+        blueprintModeVisual = gameObject.GetComponent<BlueprintModeVisual>();
+        if (blueprintModeVisual == null)
+        {
+            blueprintModeVisual = gameObject.AddComponent<BlueprintModeVisual>();
+        }
+    }
 
     private void Start()
     {
@@ -42,6 +53,11 @@ public class KitchenCustomizationManager : MonoBehaviour
 
         if (editModeUIPanel != null)
             editModeUIPanel.SetActive(false);
+
+        if (KitchenGameManager.Instance != null)
+        {
+            KitchenGameManager.Instance.OnRoundEnded += KitchenGameManager_OnRoundEnded;
+        }
     }
 
     private void Update()
@@ -64,6 +80,11 @@ public class KitchenCustomizationManager : MonoBehaviour
     {
         isEditMode = enable;
 
+        if (blueprintModeVisual != null)
+        {
+            blueprintModeVisual.SetBlueprintMode(isEditMode);
+        }
+
         if (editModeUIPanel != null)
             editModeUIPanel.SetActive(isEditMode);
 
@@ -84,8 +105,13 @@ public class KitchenCustomizationManager : MonoBehaviour
 
     private void HandleInput()
     {
+        if (Mouse.current == null)
+        {
+            return;
+        }
+
         // Клик ЛКМ: поднять или поставить объект
-        if (Input.GetMouseButtonDown(0))
+        if (Mouse.current.leftButton.wasPressedThisFrame)
         {
             if (currentSelectedObject == null)
             {
@@ -98,13 +124,13 @@ public class KitchenCustomizationManager : MonoBehaviour
         }
 
         // Клик ПКМ: отменить перемещение
-        if (Input.GetMouseButtonDown(1) && currentSelectedObject != null)
+        if (Mouse.current.rightButton.wasPressedThisFrame && currentSelectedObject != null)
         {
             DeselectObject(cancel: true);
         }
 
         // Клавиша 'R': повернуть объект на 90 градусов
-        if (Input.GetKeyDown(KeyCode.R) && currentSelectedObject != null)
+        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame && currentSelectedObject != null)
         {
             currentSelectedObject.Rotate(90f);
         }
@@ -112,7 +138,12 @@ public class KitchenCustomizationManager : MonoBehaviour
 
     private void TrySelectObject()
     {
-        Ray ray = targetCamera.ScreenPointToRay(Input.mousePosition);
+        if (Mouse.current == null)
+        {
+            return;
+        }
+
+        Ray ray = targetCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
         if (Physics.Raycast(ray, out RaycastHit hit, 200f, furnitureLayer))
         {
             KitchenFurniture furniture = hit.collider.GetComponentInParent<KitchenFurniture>();
@@ -129,7 +160,12 @@ public class KitchenCustomizationManager : MonoBehaviour
     {
         if (currentSelectedObject == null) return;
 
-        Ray ray = targetCamera.ScreenPointToRay(Input.mousePosition);
+        if (Mouse.current == null)
+        {
+            return;
+        }
+
+        Ray ray = targetCamera.ScreenPointToRay(Mouse.current.position.ReadValue());
         if (Physics.Raycast(ray, out RaycastHit hit, 200f, floorLayer))
         {
             Vector3 targetPos = hit.point;
@@ -173,5 +209,36 @@ public class KitchenCustomizationManager : MonoBehaviour
 
         targetCamera.transform.position = targetPos;
         targetCamera.transform.rotation = targetRot;
+    }
+
+    private void KitchenGameManager_OnRoundEnded(object sender, System.EventArgs e)
+    {
+        if (!isEditMode)
+        {
+            return;
+        }
+
+        SetEditMode(false);
+        if (camCoroutine != null)
+        {
+            StopCoroutine(camCoroutine);
+            camCoroutine = null;
+        }
+
+        // The shop freezes time. Finish returning the camera before the freeze
+        // so the next round starts from the normal gameplay view.
+        if (targetCamera != null)
+        {
+            targetCamera.transform.position = defaultCamPos;
+            targetCamera.transform.rotation = defaultCamRot;
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (KitchenGameManager.Instance != null)
+        {
+            KitchenGameManager.Instance.OnRoundEnded -= KitchenGameManager_OnRoundEnded;
+        }
     }
 }

@@ -1,6 +1,6 @@
-using UnityEngine;
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
+using UnityEngine;
 
 public class DeliveryManager : MonoBehaviour
 {
@@ -8,12 +8,12 @@ public class DeliveryManager : MonoBehaviour
 
     public event EventHandler OnRecipeSpawned;
     public event EventHandler OnRecipeCompleted;
-    public EventHandler OnDeliverySuccess;
-    public EventHandler OnDeliveryFailed;
+    public event EventHandler OnDeliverySuccess;
+    public event EventHandler OnDeliveryFailed;
 
     [SerializeField] private RecipeListSO recipeListSO;
 
-    private List<RecipeSO> waitingRecipeSOList;
+    private readonly List<RecipeSO> waitingRecipeSOList = new List<RecipeSO>();
     private float spawnRecipeTime;
     private float spawnRecipeTimerMax = 4f;
     private int waitingRecipesMax = 5;
@@ -23,44 +23,74 @@ public class DeliveryManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-        waitingRecipeSOList  = new List<RecipeSO>();
+    }
+
+    private void Start()
+    {
+        if (KitchenGameManager.Instance != null)
+        {
+            KitchenGameManager.Instance.OnRoundStarted += KitchenGameManager_OnRoundStarted;
+        }
+
+        if (CounterUnlockManager.Instance != null)
+        {
+            CounterUnlockManager.Instance.OnUnlocksChanged += CounterUnlockManager_OnUnlocksChanged;
+        }
     }
 
     private void Update()
     {
-        if (!KitchenGameManager.Instance.IsGamePlaying()) return;
-
+        if (KitchenGameManager.Instance == null || !KitchenGameManager.Instance.IsGamePlaying())
+        {
+            return;
+        }
 
         spawnRecipeTime -= Time.deltaTime;
 
-        if(spawnRecipeTime < 0f)
+        if (spawnRecipeTime < 0f)
         {
             spawnRecipeTime = spawnRecipeTimerMax;
-            if(waitingRecipeSOList.Count < waitingRecipesMax)
+            if (waitingRecipeSOList.Count >= waitingRecipesMax || recipeListSO == null)
             {
-                RecipeSO waitingRecipeSO = recipeListSO.recipeSOList[UnityEngine.Random.Range(0, recipeListSO.recipeSOList.Count)];
-                Debug.Log(waitingRecipeSO.recipeName);
-                waitingRecipeSOList.Add(waitingRecipeSO);
-                OnRecipeSpawned?.Invoke(this, EventArgs.Empty);
+                return;
             }
+
+            List<RecipeSO> availableRecipes = GetCurrentRecipePool();
+            if (availableRecipes.Count == 0)
+            {
+                // The first loadout intentionally has no cutting/stove station,
+                // so it is valid for the first round to have no orders yet.
+                return;
+            }
+
+            RecipeSO waitingRecipeSO = availableRecipes[
+                UnityEngine.Random.Range(0, availableRecipes.Count)];
+            waitingRecipeSOList.Add(waitingRecipeSO);
+            OnRecipeSpawned?.Invoke(this, EventArgs.Empty);
         }
     }
 
     public void DeliveryRecipe(PLateKitchenObject plateKitchenObject)
     {
-        for(int i = 0; i < waitingRecipeSOList.Count; i++)
+        if (plateKitchenObject == null)
+        {
+            OnDeliveryFailed?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
+        for (int i = 0; i < waitingRecipeSOList.Count; i++)
         {
             RecipeSO waitingRecipeSO = waitingRecipeSOList[i];
 
-            if(waitingRecipeSO.kitchenObjectSOList.Count == plateKitchenObject.GetKitchenObjectSOList().Count)
+            if (waitingRecipeSO.kitchenObjectSOList.Count == plateKitchenObject.GetKitchenObjectSOList().Count)
             {
                 bool plateContentsMathesRecipe = true;
-                foreach (KitchenObjectSO recipeKitchenObjectSO in plateKitchenObject.GetKitchenObjectSOList())
+                foreach (KitchenObjectSO recipeKitchenObjectSO in waitingRecipeSO.kitchenObjectSOList)
                 {
-                    bool ingredientFound = true;
-                    foreach(KitchenObjectSO plateKitchenObjectSO in plateKitchenObject.GetKitchenObjectSOList())
+                    bool ingredientFound = false;
+                    foreach (KitchenObjectSO plateKitchenObjectSO in plateKitchenObject.GetKitchenObjectSOList())
                     {
-                        if (plateKitchenObject == recipeKitchenObjectSO)
+                        if (plateKitchenObjectSO == recipeKitchenObjectSO)
                         {
                             ingredientFound = true;
                             break;
@@ -69,19 +99,21 @@ public class DeliveryManager : MonoBehaviour
                     if (!ingredientFound)
                     {
                         plateContentsMathesRecipe = false;
+                        break;
                     }
                 }
-                if(plateContentsMathesRecipe)
+
+                if (plateContentsMathesRecipe)
                 {
                     waitingRecipeSOList.RemoveAt(i);
                     OnRecipeCompleted?.Invoke(this, EventArgs.Empty);
                     OnDeliverySuccess?.Invoke(this, EventArgs.Empty);
                     succesfulRecipesAmount++;
                     return;
-
                 }
             }
         }
+
         OnDeliveryFailed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -93,5 +125,46 @@ public class DeliveryManager : MonoBehaviour
     public int GetSuccessfulRecipeAmount()
     {
         return succesfulRecipesAmount;
+    }
+
+    private List<RecipeSO> GetCurrentRecipePool()
+    {
+        if (CounterUnlockManager.Instance == null)
+        {
+            return recipeListSO == null || recipeListSO.recipeSOList == null
+                ? new List<RecipeSO>()
+                : new List<RecipeSO>(recipeListSO.recipeSOList);
+        }
+
+        return CounterUnlockManager.Instance.GetAvailableRecipes(recipeListSO);
+    }
+
+    private void KitchenGameManager_OnRoundStarted(object sender, EventArgs e)
+    {
+        // Pick up the newly unlocked recipe pool immediately in the new round.
+        spawnRecipeTime = 0f;
+    }
+
+    private void CounterUnlockManager_OnUnlocksChanged(object sender, EventArgs e)
+    {
+        spawnRecipeTime = 0f;
+    }
+
+    private void OnDestroy()
+    {
+        if (KitchenGameManager.Instance != null)
+        {
+            KitchenGameManager.Instance.OnRoundStarted -= KitchenGameManager_OnRoundStarted;
+        }
+
+        if (CounterUnlockManager.Instance != null)
+        {
+            CounterUnlockManager.Instance.OnUnlocksChanged -= CounterUnlockManager_OnUnlocksChanged;
+        }
+
+        if (Instance == this)
+        {
+            Instance = null;
+        }
     }
 }

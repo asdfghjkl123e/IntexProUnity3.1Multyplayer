@@ -26,6 +26,16 @@ public class StowCounter : BaseCounter, IHasProgress
     [SerializeField] private FryingRecipeSO[] fryingRecipeSOArray;
     [SerializeField] private BurningRecipeSO[] burningRecipeSOArray;
 
+    public FryingRecipeSO[] GetFryingRecipeSOArray()
+    {
+        return fryingRecipeSOArray;
+    }
+
+    public BurningRecipeSO[] GetBurningRecipeSOArray()
+    {
+        return burningRecipeSOArray;
+    }
+
     private void Start()
     {
         state = State.Idle;

@@ -1,6 +1,5 @@
-using UnityEngine;
-using UnityEngine.EventSystems;
 using System;
+using UnityEngine;
 public class TrashCounter : BaseCounter
 {
     public static EventHandler OnAnyObjectTrashed;
