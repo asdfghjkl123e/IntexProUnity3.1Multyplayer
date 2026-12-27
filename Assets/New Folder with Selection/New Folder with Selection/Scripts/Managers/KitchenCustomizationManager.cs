@@ -115,7 +115,7 @@ public class KitchenCustomizationManager : MonoBehaviour
                 DeselectObject(cancel: false);
         }
 
-<<<<<<< HEAD
+<<<<<<< HEADgit 
         if (Input.GetMouseButtonDown(1) && currentSelectedObject != null)
 =======
         // Клик ПКМ: отменить перемещение
