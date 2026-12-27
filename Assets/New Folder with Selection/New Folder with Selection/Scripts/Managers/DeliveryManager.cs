@@ -13,10 +13,12 @@ public class DeliveryManager : MonoBehaviour
 
     [SerializeField] private RecipeListSO recipeListSO;
 
+    private const float NoAvailableRecipeRetryTime = 0.25f;
+
     private readonly List<RecipeSO> waitingRecipeSOList = new List<RecipeSO>();
     private float spawnRecipeTime;
-    private float spawnRecipeTimerMax = 4f;
-    private int waitingRecipesMax = 5;
+    [SerializeField] private float spawnRecipeTimerMax = 2f;
+    [SerializeField] private int waitingRecipesMax = 5;
 
     private int succesfulRecipesAmount;
 
@@ -47,27 +49,40 @@ public class DeliveryManager : MonoBehaviour
 
         spawnRecipeTime -= Time.deltaTime;
 
-        if (spawnRecipeTime < 0f)
+        if (spawnRecipeTime > 0f)
+        {
+            return;
+        }
+
+        if (waitingRecipeSOList.Count >= waitingRecipesMax || recipeListSO == null)
         {
             spawnRecipeTime = spawnRecipeTimerMax;
-            if (waitingRecipeSOList.Count >= waitingRecipesMax || recipeListSO == null)
-            {
-                return;
-            }
-
-            List<RecipeSO> availableRecipes = GetCurrentRecipePool();
-            if (availableRecipes.Count == 0)
-            {
-                // The first loadout intentionally has no cutting/stove station,
-                // so it is valid for the first round to have no orders yet.
-                return;
-            }
-
-            RecipeSO waitingRecipeSO = availableRecipes[
-                UnityEngine.Random.Range(0, availableRecipes.Count)];
-            waitingRecipeSOList.Add(waitingRecipeSO);
-            OnRecipeSpawned?.Invoke(this, EventArgs.Empty);
+            return;
         }
+
+        List<RecipeSO> availableRecipes = GetCurrentRecipePool();
+        if (availableRecipes.Count == 0)
+        {
+            // No impossible recipe is ever inserted into the waiting list. Retry
+            // quickly so a newly unlocked station can produce an order without
+            // waiting for another long spawn cycle.
+            spawnRecipeTime = NoAvailableRecipeRetryTime;
+            return;
+        }
+
+        RecipeSO waitingRecipeSO = availableRecipes[
+            UnityEngine.Random.Range(0, availableRecipes.Count)];
+        if (CounterUnlockManager.Instance != null &&
+            !CounterUnlockManager.Instance.IsRecipeAvailable(waitingRecipeSO))
+        {
+            // Keep the invariant even if the unlock state changes during this frame.
+            spawnRecipeTime = NoAvailableRecipeRetryTime;
+            return;
+        }
+
+        waitingRecipeSOList.Add(waitingRecipeSO);
+        spawnRecipeTime = spawnRecipeTimerMax;
+        OnRecipeSpawned?.Invoke(this, EventArgs.Empty);
     }
 
     public void DeliveryRecipe(PLateKitchenObject plateKitchenObject)

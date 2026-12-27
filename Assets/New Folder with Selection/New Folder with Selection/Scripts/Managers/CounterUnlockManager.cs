@@ -221,6 +221,7 @@ public sealed class CounterUnlockManager : MonoBehaviour
         UnlockFirstStation(CounterStationKind.Plates);
         UnlockFirstStation(CounterStationKind.Delivery);
         UnlockFirstStation(CounterStationKind.Clear);
+        UnlockFirstStation(CounterStationKind.Trash);
         UnlockFirstIngredientContainer("Tomato");
         UnlockFirstIngredientContainer("Cabbage");
 
