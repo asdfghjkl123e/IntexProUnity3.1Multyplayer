@@ -17,7 +17,7 @@ public class DeliveryManager : MonoBehaviour
 
     private readonly List<RecipeSO> waitingRecipeSOList = new List<RecipeSO>();
     private float spawnRecipeTime;
-    [SerializeField] private float spawnRecipeTimerMax = 2f;
+    [SerializeField] private float spawnRecipeTimerMax = 1.5f;
     [SerializeField] private int waitingRecipesMax = 5;
 
     private int succesfulRecipesAmount;
@@ -144,11 +144,13 @@ public class DeliveryManager : MonoBehaviour
 
     private List<RecipeSO> GetCurrentRecipePool()
     {
+        // In the progression scene there is no safe fallback to the complete
+        // recipe list: without the unlock service an impossible order could leak
+        // into the waiting list. Return an empty pool until the capability graph
+        // is ready, then select only from the filtered ScriptableObject recipes.
         if (CounterUnlockManager.Instance == null)
         {
-            return recipeListSO == null || recipeListSO.recipeSOList == null
-                ? new List<RecipeSO>()
-                : new List<RecipeSO>(recipeListSO.recipeSOList);
+            return new List<RecipeSO>();
         }
 
         return CounterUnlockManager.Instance.GetAvailableRecipes(recipeListSO);
