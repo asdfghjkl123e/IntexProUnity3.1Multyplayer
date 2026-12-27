@@ -36,8 +36,18 @@ public class KitchenCustomizationManager : MonoBehaviour
     private Vector3 defaultCamPos;
     private Quaternion defaultCamRot;
     private Coroutine camCoroutine;
+    private BlueprintModeVisual blueprintModeVisual;
 
     private KitchenFurniture currentSelectedObject;
+
+    private void Awake()
+    {
+        blueprintModeVisual = gameObject.GetComponent<BlueprintModeVisual>();
+        if (blueprintModeVisual == null)
+        {
+            blueprintModeVisual = gameObject.AddComponent<BlueprintModeVisual>();
+        }
+    }
 
     private void Start()
     {
@@ -67,6 +77,11 @@ public class KitchenCustomizationManager : MonoBehaviour
     public void SetEditMode(bool enable)
     {
         isEditMode = enable;
+
+        if (blueprintModeVisual != null)
+        {
+            blueprintModeVisual.SetBlueprintMode(isEditMode);
+        }
 
         if (editModeUIPanel != null)
             editModeUIPanel.SetActive(isEditMode);
