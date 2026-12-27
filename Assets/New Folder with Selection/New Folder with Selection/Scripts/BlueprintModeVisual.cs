@@ -26,8 +26,9 @@ public sealed class BlueprintModeVisual : MonoBehaviour
     private RawImage colorizedSceneImage;
     private Material colorizeMaterial;
 
+    private Camera sourceCamera;
     private Camera captureCamera;
-    private RenderTexture originalTargetTexture;
+    private GameObject captureCameraObject;
     private RenderTexture sceneCaptureTexture;
     private int captureWidth;
     private int captureHeight;
@@ -218,17 +219,29 @@ public sealed class BlueprintModeVisual : MonoBehaviour
             return false;
         }
 
-        if (!hasCapturedCamera)
-        {
-            captureCamera = mainCamera;
-            originalTargetTexture = captureCamera.targetTexture;
-            hasCapturedCamera = true;
-        }
-        else if (captureCamera != mainCamera)
+        if (!hasCapturedCamera || sourceCamera != mainCamera || captureCamera == null || captureCameraObject == null)
         {
             ReleaseCameraCapture();
-            captureCamera = mainCamera;
-            originalTargetTexture = captureCamera.targetTexture;
+
+            sourceCamera = mainCamera;
+            captureCameraObject = new GameObject("Blueprint Capture Camera");
+            captureCameraObject.hideFlags = HideFlags.HideAndDontSave;
+            captureCameraObject.transform.SetPositionAndRotation(
+                sourceCamera.transform.position,
+                sourceCamera.transform.rotation);
+
+            captureCamera = captureCameraObject.AddComponent<Camera>();
+            captureCamera.CopyFrom(sourceCamera);
+            captureCamera.transform.SetPositionAndRotation(
+                sourceCamera.transform.position,
+                sourceCamera.transform.rotation);
+
+            // The helper camera renders only into the temporary texture. The
+            // actual Main Camera keeps rendering to Display 1 as before.
+            UniversalAdditionalCameraData captureCameraData =
+                captureCameraObject.AddComponent<UniversalAdditionalCameraData>();
+            captureCameraData.renderPostProcessing = false;
+            captureCamera.enabled = false;
             hasCapturedCamera = true;
         }
 
@@ -255,7 +268,14 @@ public sealed class BlueprintModeVisual : MonoBehaviour
             }
         }
 
+        // Follow the existing camera during its edit-mode transition and copy
+        // its projection settings without redirecting it away from Display 1.
+        captureCamera.CopyFrom(sourceCamera);
+        captureCamera.transform.SetPositionAndRotation(
+            sourceCamera.transform.position,
+            sourceCamera.transform.rotation);
         captureCamera.targetTexture = sceneCaptureTexture;
+        captureCamera.enabled = true;
         colorizedSceneImage.texture = sceneCaptureTexture;
         return true;
     }
@@ -291,16 +311,6 @@ public sealed class BlueprintModeVisual : MonoBehaviour
 
     private void ReleaseCameraCapture()
     {
-        if (!hasCapturedCamera)
-        {
-            return;
-        }
-
-        if (captureCamera != null && captureCamera.targetTexture == sceneCaptureTexture)
-        {
-            captureCamera.targetTexture = originalTargetTexture;
-        }
-
         if (colorizedSceneImage != null)
         {
             colorizedSceneImage.texture = null;
@@ -312,9 +322,16 @@ public sealed class BlueprintModeVisual : MonoBehaviour
             Destroy(sceneCaptureTexture);
         }
 
+        if (captureCameraObject != null)
+        {
+            captureCameraObject.SetActive(false);
+            Destroy(captureCameraObject);
+        }
+
         sceneCaptureTexture = null;
+        sourceCamera = null;
         captureCamera = null;
-        originalTargetTexture = null;
+        captureCameraObject = null;
         captureWidth = 0;
         captureHeight = 0;
         hasCapturedCamera = false;
